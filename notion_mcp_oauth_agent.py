@@ -36,8 +36,15 @@ def generate_code_challenge(verifier: str) -> str:
 def discover_oauth_metadata(mcp_server_url: str) -> dict[str, Any]:
     """
     RFC 9470 protected resource metadata -> RFC 8414 auth server metadata.
+
+    Use the URL origin for discovery: paths like /mcp are Bearer-protected, so
+    /.well-known/oauth-protected-resource under /mcp returns 401 on Notion.
     """
-    protected_resource_url = mcp_server_url.rstrip("/") + "/.well-known/oauth-protected-resource"
+    parsed = urlparse(mcp_server_url)
+    if not parsed.scheme or not parsed.netloc:
+        raise ValueError(f"Invalid MCP server URL: {mcp_server_url}")
+    origin = f"{parsed.scheme}://{parsed.netloc}"
+    protected_resource_url = origin + "/.well-known/oauth-protected-resource"
     pr = requests.get(protected_resource_url, timeout=20)
     pr.raise_for_status()
     protected = pr.json()

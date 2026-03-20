@@ -1,3 +1,5 @@
 __pycache__/
 .venv/
 .env
+.notion_mcp_tokens.json
+.notion_mcp_client.json
